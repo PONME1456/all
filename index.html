@@ -3,16 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>MoneyNote — รายรับรายจ่าย</title>
+  <title>MoneyNote — รายรับรายจ่าย (Realtime)</title>
   <style>
-    :root{
-      --bg:#0b0f14; --panel:#0f141d; --text:#e9eef7; --muted:#9ab0c9;
-      --primary:#52a8ff; --accent:#7c5cff; --green:#4cd964; --red:#ff5d6c;
-      --radius:18px; --border:rgba(255,255,255,.08); --shadow:0 10px 30px rgba(0,0,0,.35);
-    }
-    *{box-sizing:border-box}
-    html,body{height:100%}
-    body{margin:0;display:grid;place-items:center;background:radial-gradient(120% 120% at 0% 0%, #0c121a, #0a0f15);font-family:system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial;color:var(--text);padding:16px}
+    :root{ --bg:#0b0f14; --panel:#0f141d; --text:#e9eef7; --muted:#9ab0c9; --primary:#52a8ff; --accent:#7c5cff; --green:#4cd964; --red:#ff5d6c; --radius:18px; --border:rgba(255,255,255,.08); --shadow:0 10px 30px rgba(0,0,0,.35); }
+    *{box-sizing:border-box} html,body{height:100%}
+    body{margin:0;display:grid;place-items:center;background:radial-gradient(120% 120% at 0% 0%, #0c121a, #0a0f15);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial;color:var(--text);padding:16px}
     .phone{width:min(420px,100%);height:min(880px,calc(100vh - 32px));background:var(--panel);border-radius:36px;overflow:hidden;position:relative;border:1px solid var(--border);box-shadow:var(--shadow)}
     header{position:sticky;top:0;z-index:5;padding:12px 16px;background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0));backdrop-filter: blur(8px);display:flex;justify-content:space-between;align-items:center}
     .ttl{font-weight:800}
@@ -24,27 +19,19 @@
     .card{background:#0f1520;border:1px solid var(--border);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
     .grid{display:grid;gap:12px}
     .grid.cols-2{grid-template-columns:repeat(2,1fr)}
-    h2{margin:0 0 8px;font-size:16px}
-    p{margin:0;color:var(--muted);font-size:14px}
-    label{font-size:12px;color:var(--muted)}
-    input, select, textarea{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#0b111a;color:var(--text)}
+    h2{margin:0 0 8px;font-size:16px} p{margin:0;color:var(--muted);font-size:14px}
+    label{font-size:12px;color:var(--muted)} input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#0b111a;color:var(--text)}
     .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:14px;font-weight:800;color:#081018;background:linear-gradient(135deg,var(--primary),var(--accent));border:none;cursor:pointer}
     .btn.secondary{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--border)}
     .stat{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;border:1px solid var(--border);background:#0e1420}
     .chip{padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:#0c121a;color:var(--muted);font-size:12px}
     .list .item{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:12px;background:#0e1420}
-    .amt{font-weight:800}
-    .inc{color:var(--green)} .exp{color:var(--red)}
-    .right{margin-left:auto}
-    .icon{width:20px;height:20px;opacity:.9}
-    section{display:none}
-    section.active{display:block}
+    .amt{font-weight:800} .inc{color:var(--green)} .exp{color:var(--red)} .right{margin-left:auto}
+    section{display:none} section.active{display:block}
     canvas{width:100%;height:220px;border-radius:12px;background:#0c121a;border:1px solid var(--border)}
     .empty{color:var(--muted);text-align:center;padding:24px}
-    .danger{background:linear-gradient(135deg,#ff9aa2,#ff5d6c)}
-    .success{background:linear-gradient(135deg,#87f5a9,#4cd964)}
-    .muted{color:var(--muted)}
+    .danger{background:linear-gradient(135deg,#ff9aa2,#ff5d6c)} .success{background:linear-gradient(135deg,#87f5a9,#4cd964)} .muted{color:var(--muted)}
   </style>
 </head>
 <body>
@@ -159,8 +146,8 @@
         <div class="card">
           <h2>การตั้งค่า</h2>
           <div class="grid">
-            <div class="stat"><span class="chip">เวอร์ชัน</span><span class="right">1.0 (single-file)</span></div>
-            <div class="stat"><span class="chip">ที่เก็บข้อมูล</span><span class="right">เบราว์เซอร์ (LocalStorage)</span></div>
+            <div class="stat"><span class="chip">เวอร์ชัน</span><span class="right">1.0 (single-file, realtime)</span></div>
+            <div class="stat"><span class="chip">ที่เก็บข้อมูล</span><span class="right">Firestore + LocalStorage</span></div>
           </div>
         </div>
       </section>
@@ -174,7 +161,24 @@
     </nav>
   </div>
 
-  <script>
+  <script type="module">
+    // ====== Realtime Cloud Sync (Firebase) + Offline Fallback ======
+    // 1) ไปที่ https://console.firebase.google.com สร้าง Project
+    // 2) เพิ่ม Web App แล้วคัดลอก config วางใน FIREBASE_CONFIG ด้านล่าง
+    // 3) เปิด Authentication -> Sign-in method -> เปิด Anonymous
+    // 4) เปิด Firestore Database (โหมด Production) แล้วตั้ง Rules ตามที่ให้ไว้
+    // 5) โฮสต์เป็น index.html บน GitHub Pages / Netlify / Vercel
+
+    const FIREBASE_CONFIG = {
+      // <<< วาง config ของโปรเจกต์ตัวเองที่นี่ >>>
+      // apiKey: "...",
+      // authDomain: "...",
+      // projectId: "...",
+      // storageBucket: "...",
+      // messagingSenderId: "...",
+      // appId: "..."
+    };
+
     // ===== Helpers =====
     const $ = (q,root=document)=>root.querySelector(q);
     const $$ = (q,root=document)=>[...root.querySelectorAll(q)];
@@ -182,22 +186,61 @@
     const todayISO = ()=> new Date().toISOString().slice(0,10);
     const monthKey = d => d.slice(0,7); // YYYY-MM
 
-    // clock
     function tick(){const d=new Date();$('#clock').textContent=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}
     setInterval(tick,1000); tick();
 
     // tabs
     $$('.tab').forEach(b=>b.onclick=()=>{ $$('.tab').forEach(x=>x.classList.remove('active')); b.classList.add('active'); $$('main section').forEach(s=>s.classList.remove('active')); $('#'+b.dataset.tab).classList.add('active'); if(b.dataset.tab==='dash') render(); if(b.dataset.tab==='list') renderList();});
 
-    // storage
+    // ===== State =====
+    let items = []; // {id, type:'inc'|'exp', amount, date, cat, note}
+    let uid = null; // user id (anonymous)
+
+    // ===== LocalStorage Fallback =====
     const KEY='moneynote:v1';
-    const load=()=>{ try{ return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{ return [] } };
-    const saveAll=(arr)=>localStorage.setItem(KEY, JSON.stringify(arr));
+    const loadLocal=()=>{ try{ return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{ return [] } };
+    const saveLocal=(arr)=>localStorage.setItem(KEY, JSON.stringify(arr));
 
-    // state
-    let items = load(); // {id, type:'inc'|'exp', amount, date, cat, note}
+    // ===== Firebase Boot =====
+    let db=null, auth=null, online=false;
+    async function boot(){
+      try{
+        if(!FIREBASE_CONFIG || !FIREBASE_CONFIG.projectId) throw new Error('No Firebase config');
+        const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+        const { getFirestore, collection, query, where, onSnapshot, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, orderBy } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+        const { getAuth, signInAnonymously, onAuthStateChanged } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
 
-    // add
+        const app = initializeApp(FIREBASE_CONFIG);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        onAuthStateChanged(auth, async (user)=>{
+          if(!user){ await signInAnonymously(auth); return; }
+          uid = user.uid; online = true; bindRealtime();
+        });
+
+        // expose helpers
+        window._fb = { addDoc, updateDoc, deleteDoc, doc, collection, query, where, onSnapshot, serverTimestamp, orderBy };
+      }catch(e){
+        console.warn('⚠️ ออฟไลน์โหมด (LocalStorage) เพราะยังไม่ได้ตั้งค่า Firebase', e);
+        uid = 'local'; items = loadLocal(); render(); renderList();
+      }
+    }
+
+    // ===== Realtime listeners =====
+    function bindRealtime(){
+      const { collection, query, where, onSnapshot, orderBy } = window._fb;
+      const q = query(collection(db,'items'), where('uid','==',uid), orderBy('createdAt','asc'));
+      onSnapshot(q, (snap)=>{
+        const arr=[]; snap.forEach(d=>{ const v=d.data(); arr.push({ id:d.id, type:v.type, amount:v.amount, date:v.date, cat:v.cat, note:v.note }); });
+        items = arr; saveLocal(items); render(); renderList();
+      });
+      const ym = monthKey(todayISO());
+      const qb = query(collection(db,'budgets'), where('uid','==',uid), where('ym','==',ym));
+      onSnapshot(qb, (snap)=>{ let bdg = NaN; snap.forEach(d=>{ const v=d.data(); bdg = v.amount; localStorage.setItem('budget:'+ym, String(v.amount)); }); render(); });
+    }
+
+    // ===== UI: Add Item =====
     $('#date').value = todayISO();
     let currentType = 'inc';
     const setType = t => { currentType=t; $('#btnIncome').classList.toggle('secondary', t!=='inc'); $('#btnExpense').classList.toggle('secondary', t!=='exp'); };
@@ -205,90 +248,74 @@
     $('#btnIncome').onclick=()=>setType('inc');
     $('#btnExpense').onclick=()=>setType('exp');
 
-    $('#save').onclick=()=>{
+    $('#save').onclick=async()=>{
       const amount = parseFloat($('#amount').value);
       const date = $('#date').value || todayISO();
       const cat = $('#cat').value; const note = $('#note').value.trim();
       const bdg = parseFloat($('#budget').value);
       if(!amount || amount<=0) return alert('กรอกจำนวนเงินให้ถูกต้อง');
-      const it = { id:crypto.randomUUID(), type:currentType, amount: +amount, date, cat, note };
-      items.push(it); saveAll(items);
-      if(!isNaN(bdg)) localStorage.setItem('budget:'+monthKey(date), String(+bdg));
-      $('#amount').value=''; $('#note').value='';
-      render(); alert('บันทึกแล้ว');
+
+      const it = { type:currentType, amount:+amount, date, cat, note };
+
+      if(online){
+        const { addDoc, collection, serverTimestamp } = window._fb;
+        await addDoc(collection(db,'items'), { ...it, uid, createdAt: serverTimestamp() });
+        if(!isNaN(bdg)) await upsertBudget(monthKey(date), +bdg);
+      } else {
+        it.id = crypto.randomUUID(); items.push(it); saveLocal(items); if(!isNaN(bdg)) localStorage.setItem('budget:'+monthKey(date), String(+bdg));
+      }
+      $('#amount').value=''; $('#note').value=''; render(); alert('บันทึกแล้ว');
     };
 
-    // filters for list
+    async function upsertBudget(ym, amount){
+      if(!online) { localStorage.setItem('budget:'+ym, String(+amount)); return; }
+      const { collection, query, where } = window._fb;
+      const { getDocs, addDoc, updateDoc } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+      const qb = query(collection(db,'budgets'), where('uid','==',uid), where('ym','==',ym));
+      const snap = await getDocs(qb);
+      if(snap.empty){ await addDoc(collection(db,'budgets'), { uid, ym, amount:+amount }); }
+      else { await updateDoc(snap.docs[0].ref, { amount:+amount }); }
+    }
+
+    // ===== Filters & List =====
     $('#from').value = monthKey(todayISO())+'-01';
     $('#to').value = todayISO();
-
     $('#q').oninput=renderList; $('#from').onchange=renderList; $('#to').onchange=renderList;
 
-    // export / import / clear
-    $('#exportBtn').onclick=()=>{
-      const blob=new Blob([JSON.stringify(items,null,2)],{type:'application/json'});
-      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='moneynote.json'; a.click();
-    };
+    $('#exportBtn').onclick=()=>{ const blob=new Blob([JSON.stringify(items,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='moneynote.json'; a.click(); };
     $('#importBtn').onclick=()=>$('#importFile').click();
-    $('#importFile').onchange=e=>{
-      const f=e.target.files?.[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const data=JSON.parse(r.result); if(Array.isArray(data)){ items=data; saveAll(items); render(); renderList(); alert('นำเข้าแล้ว'); } else alert('ไฟล์ไม่ถูกต้อง'); } catch{ alert('อ่านไฟล์ไม่ได้'); } }; r.readAsText(f);
-    };
-    $('#clearAll').onclick=()=>{ if(confirm('ลบทั้งหมดจริงไหม')){ items=[]; saveAll(items); render(); renderList(); } };
+    $('#importFile').onchange=e=>{ const f=e.target.files?.[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const data=JSON.parse(r.result); if(Array.isArray(data)){ items=data; saveLocal(items); render(); renderList(); alert('นำเข้าแล้ว'); } else alert('ไฟล์ไม่ถูกต้อง'); } catch{ alert('อ่านไฟล์ไม่ได้'); } }; r.readAsText(f); };
 
-    // ===== Rendering (Dashboard) =====
-    function sumMonth(arr, ym){
-      let inc=0, exp=0; const byCat={}; const byDay={};
-      for(const it of arr){ if(monthKey(it.date)!==ym) continue; if(it.type==='inc') inc+=it.amount; else exp+=it.amount; const k=it.cat||'อื่น ๆ'; byCat[k]=(byCat[k]||0)+(it.type==='exp'?it.amount:0); const d=it.date.slice(8,10); byDay[d]=(byDay[d]||0)+(it.type==='exp'?it.amount:0); }
-      return {inc, exp, byCat, byDay};
-    }
+    $('#clearAll').onclick=async()=>{ if(!confirm('ลบทั้งหมดจริงไหม')) return; if(online){ const { collection, query, where } = window._fb; const { getDocs, deleteDoc } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'); const q=query(collection(db,'items'), where('uid','==',uid)); const snap=await getDocs(q); for(const d of snap.docs){ await deleteDoc(d.ref); } } items=[]; saveLocal(items); render(); renderList(); };
 
-    function render(){
-      const today = todayISO(); const ym = monthKey(today); $('#mLabel').textContent = ym; const bdg = parseFloat(localStorage.getItem('budget:'+ym) || 'NaN');
-      const {inc,exp,byCat,byDay} = sumMonth(items, ym);
-      $('#sumInc').textContent = fmt(inc); $('#sumExp').textContent = fmt(exp); $('#sumBal').textContent = fmt(inc-exp);
-      if(!isNaN(bdg)) $('#budgetHint').textContent = `งบ ${fmt(bdg)} | ใช้ไป ${fmt(exp)} | เหลือ ${fmt(bdg-exp)}`; else $('#budgetHint').textContent='ตั้งงบได้ในหน้าเพิ่ม';
-      drawDonut($('#donut'), byCat);
-      drawBars($('#bars'), byDay);
-    }
+    // ===== Render Dashboard =====
+    function sumMonth(arr, ym){ let inc=0, exp=0; const byCat={}, byDay={}; for(const it of arr){ if(monthKey(it.date)!==ym) continue; if(it.type==='inc') inc+=it.amount; else exp+=it.amount; const k=it.cat||'อื่น ๆ'; byCat[k]=(byCat[k]||0)+(it.type==='exp'?it.amount:0); const d=it.date.slice(8,10); byDay[d]=(byDay[d]||0)+(it.type==='exp'?it.amount:0); } return {inc, exp, byCat, byDay}; }
 
-    // ===== Charts (vanilla canvas) =====
+    function render(){ const today = todayISO(); const ym = monthKey(today); $('#mLabel').textContent = ym; const bdg = parseFloat(localStorage.getItem('budget:'+ym) || 'NaN'); const {inc,exp,byCat,byDay} = sumMonth(items, ym); $('#sumInc').textContent = fmt(inc); $('#sumExp').textContent = fmt(exp); $('#sumBal').textContent = fmt(inc-exp); if(!isNaN(bdg)) $('#budgetHint').textContent = `งบ ${fmt(bdg)} | ใช้ไป ${fmt(exp)} | เหลือ ${fmt(bdg-exp)}`; else $('#budgetHint').textContent='ตั้งงบได้ในหน้าเพิ่ม'; drawDonut($('#donut'), byCat); drawBars($('#bars'), byDay); }
+
+    // ===== Charts =====
     function withHiDPI(ctx){ const ratio = Math.ceil(window.devicePixelRatio||1); const {clientWidth:w, clientHeight:h} = ctx.canvas; ctx.canvas.width = w*ratio; ctx.canvas.height = h*ratio; ctx.scale(ratio, ratio); return {w, h}; }
-
     function palette(i){ const base=[[124,92,255],[82,168,255],[92,241,255],[76,217,100],[255,93,108],[255,181,94],[255,238,88]]; const c=base[i%base.length]; return `rgb(${c[0]},${c[1]},${c[2]})`; }
+    function drawDonut(cv, data){ const ctx=cv.getContext('2d'); const {w,h}=withHiDPI(ctx); ctx.clearRect(0,0,w,h); const total=Object.values(data).reduce((a,b)=>a+b,0); if(!total){ ctx.fillStyle='#9ab0c9'; ctx.fillText('ยังไม่มีข้อมูล', 12, 24); return; } let start=-Math.PI/2, i=0; const cx=w/2, cy=h/2, r=Math.min(w,h)/2-16; for(const [k,val] of Object.entries(data)){ const ang= (val/total)*Math.PI*2; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,start,start+ang); ctx.closePath(); ctx.fillStyle=palette(i++); ctx.fill(); start+=ang; } ctx.globalCompositeOperation='destination-out'; ctx.beginPath(); ctx.arc(cx,cy,r*0.6,0,Math.PI*2); ctx.fill(); ctx.globalCompositeOperation='source-over'; i=0; let y=12; for(const [k,val] of Object.entries(data)){ ctx.fillStyle=palette(i++); ctx.fillRect(12,y,10,10); ctx.fillStyle='#e9eef7'; ctx.fillText(`${k} — ${fmt(val)}`, 28, y+10); y+=16; } }
+    function drawBars(cv, data){ const ctx=cv.getContext('2d'); const {w,h}=withHiDPI(ctx); ctx.clearRect(0,0,w,h); const days=[...Array(31)].map((_,i)=>String(i+1).padStart(2,'0')); const vals=days.map(d=>data[d]||0); const max=Math.max(10, ...vals); const pad=24; const bw=(w-pad*2)/days.length; ctx.strokeStyle='rgba(255,255,255,.2)'; ctx.beginPath(); ctx.moveTo(pad, h-30); ctx.lineTo(w-pad, h-30); ctx.stroke(); for(let i=0;i<days.length;i++){ const v=vals[i]; const x=pad+i*bw+2; const y=h-30; const bh=(v/max)*(h-70); ctx.fillStyle='rgba(82,168,255,.9)'; ctx.fillRect(x, y-bh, bw-4, bh); } ctx.fillStyle='#9ab0c9'; ctx.fillText('ค่าใช้จ่ายต่อวัน', pad, 16); }
 
-    function drawDonut(cv, data){ const ctx=cv.getContext('2d'); const {w,h}=withHiDPI(ctx); ctx.clearRect(0,0,w,h); const total=Object.values(data).reduce((a,b)=>a+b,0); if(!total){ ctx.fillStyle='#9ab0c9'; ctx.fillText('ยังไม่มีข้อมูล', 12, 24); return; } let start=-Math.PI/2, i=0; const cx=w/2, cy=h/2, r=Math.min(w,h)/2-16; for(const [k,val] of Object.entries(data)){ const ang= (val/total)*Math.PI*2; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,start,start+ang); ctx.closePath(); ctx.fillStyle=palette(i++); ctx.fill(); start+=ang; }
-      // inner hole
-      ctx.globalCompositeOperation='destination-out'; ctx.beginPath(); ctx.arc(cx,cy,r*0.6,0,Math.PI*2); ctx.fill(); ctx.globalCompositeOperation='source-over';
-      // legend
-      i=0; let y=12; for(const [k,val] of Object.entries(data)){ ctx.fillStyle=palette(i++); ctx.fillRect(12,y,10,10); ctx.fillStyle='#e9eef7'; ctx.fillText(`${k} — ${fmt(val)}`, 28, y+10); y+=16; }
+    // ===== List =====
+    function renderList(){ const q=$('#q').value.trim().toLowerCase(); const f=$('#from').value||'0000-01-01'; const t=$('#to').value||'9999-12-31'; const box=$('#items'); box.innerHTML=''; const filtered=items.filter(it=>it.date>=f && it.date<=t && (!q || (it.note||'').toLowerCase().includes(q) || (it.cat||'').toLowerCase().includes(q)) ).sort((a,b)=>b.date.localeCompare(a.date)); $('#empty').style.display = filtered.length? 'none':'block'; for(const it of filtered){ const row=document.createElement('div'); row.className='item'; row.innerHTML=`
+        <span class="chip">${it.date}</span>
+        <span class="chip">${it.cat}</span>
+        <div class="right amt ${it.type==='inc'?'inc':'exp'}">${it.type==='inc'?'+':'-'}${fmt(it.amount)}</div>
+        <div style="width:100%"></div>
+        <div class="muted">${it.note?it.note:''}</div>
+        <div class="right">
+          <button class="btn secondary" data-id="${it.id||''}">แก้ไข</button>
+          <button class="btn danger" data-del="${it.id||''}">ลบ</button>
+        </div>`; box.appendChild(row); }
+      $$('#items [data-del]').forEach(b=>b.onclick=async()=>{ const id=b.getAttribute('data-del'); if(!confirm('ลบรายการนี้?')) return; if(online && id){ const { deleteDoc, doc } = window._fb; await deleteDoc(doc(db,'items',id)); } else { items=items.filter(x=>x.id!==id); saveLocal(items); } render(); renderList(); });
+      $$('#items [data-id]').forEach(b=>b.onclick=async()=>{ const id=b.getAttribute('data-id'); const it=items.find(x=>x.id===id); if(!it) return; const amt=prompt('จำนวนเงินใหม่', it.amount); if(amt===null) return; const num=parseFloat(amt); if(!num||num<=0) return alert('จำนวนไม่ถูกต้อง'); const note=prompt('โน้ต (แก้ไขได้)', it.note||'')??it.note; const cat=prompt('หมวด', it.cat||'อื่น ๆ')??it.cat; if(online && id){ const { updateDoc, doc } = window._fb; await updateDoc(doc(db,'items',id), { amount:num, note, cat }); } else { it.amount=num; it.note=note; it.cat=cat; saveLocal(items); } render(); renderList(); });
     }
 
-    function drawBars(cv, data){ const ctx=cv.getContext('2d'); const {w,h}=withHiDPI(ctx); ctx.clearRect(0,0,w,h); const days=[...Array(31)].map((_,i)=>String(i+1).padStart(2,'0')); const vals=days.map(d=>data[d]||0); const max=Math.max(10, ...vals); const pad=24; const bw=(w-pad*2)/days.length; ctx.strokeStyle='rgba(255,255,255,.2)'; ctx.beginPath(); ctx.moveTo(pad, h-30); ctx.lineTo(w-pad, h-30); ctx.stroke();
-      for(let i=0;i<days.length;i++){ const v=vals[i]; const x=pad+i*bw+2; const y=h-30; const bh=(v/max)*(h-70); ctx.fillStyle='rgba(82,168,255,.9)'; ctx.fillRect(x, y-bh, bw-4, bh); }
-      ctx.fillStyle='#9ab0c9'; ctx.fillText('ค่าใช้จ่ายต่อวัน', pad, 16);
-    }
-
-    // ===== List rendering & actions =====
-    function renderList(){ const q=$('#q').value.trim().toLowerCase(); const f=$('#from').value||'0000-01-01'; const t=$('#to').value||'9999-12-31'; const box=$('#items'); box.innerHTML=''; const filtered=items.filter(it=>it.date>=f && it.date<=t && (!q || (it.note||'').toLowerCase().includes(q) || (it.cat||'').toLowerCase().includes(q)) ).sort((a,b)=>b.date.localeCompare(a.date)); $('#empty').style.display = filtered.length? 'none':'block';
-      for(const it of filtered){ const row=document.createElement('div'); row.className='item'; row.innerHTML=`
-          <span class="chip">${it.date}</span>
-          <span class="chip">${it.cat}</span>
-          <div class="right amt ${it.type==='inc'?'inc':'exp'}">${it.type==='inc'?'+':'-'}${fmt(it.amount)}</div>
-          <div style="width:100%"></div>
-          <div class="muted">${it.note?it.note:''}</div>
-          <div class="right">
-            <button class="btn secondary" data-id="${it.id}">แก้ไข</button>
-            <button class="btn danger" data-del="${it.id}">ลบ</button>
-          </div>`;
-        box.appendChild(row);
-      }
-      // bind
-      $$('#items [data-del]').forEach(b=>b.onclick=()=>{ const id=b.getAttribute('data-del'); if(confirm('ลบรายการนี้?')){ items=items.filter(x=>x.id!==id); saveAll(items); render(); renderList(); }});
-      $$('#items [data-id]').forEach(b=>b.onclick=()=>{ const id=b.getAttribute('data-id'); const it=items.find(x=>x.id===id); if(!it) return; const amt=prompt('จำนวนเงินใหม่', it.amount); if(amt===null) return; const num=parseFloat(amt); if(!num||num<=0) return alert('จำนวนไม่ถูกต้อง'); const note=prompt('โน้ต (แก้ไขได้)', it.note||'')??it.note; const cat=prompt('หมวด', it.cat||'อื่น ๆ')??it.cat; it.amount=num; it.note=note; it.cat=cat; saveAll(items); render(); renderList(); });
-    }
-
-    // init
-    render();
+    // boot
+    boot();
   </script>
 </body>
 </html>
